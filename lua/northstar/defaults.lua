@@ -1,0 +1,25 @@
+return {
+  profile = "developer",
+  features = {
+    developer = true,
+    nsoh = true,
+    runner = true,
+    themes = true,
+    markdown = true,
+    scientific = false,
+    projects = true,
+  },
+  ui = { theme = "moonlight", transparent = true },
+  nsoh = {
+    command = { "nsoh" },
+    keymaps = true,
+    selection_limit = 1500,
+    require_saved_buffer = true,
+    panel_width = 0.24,
+    panel_style = "split",
+    float_width = 0.8,
+    float_height = 0.75,
+  },
+  autosave = { enabled = true, delay = 1000 },
+  notifications = { enabled = true, when = "unfocused" },
+}
