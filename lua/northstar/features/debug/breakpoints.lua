@@ -80,9 +80,13 @@ function M.setup()
     end) end,
   })
   vim.api.nvim_create_autocmd({ "BufWritePost", "BufUnload", "VimLeavePre" }, { group = group, callback = M.save })
-  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "" then M.restore(buf) end
-  end
+  -- Scheduled: nvim-dap can be loaded from BufReadPre, when the buffer is still
+  -- empty and every saved line number would look out of range.
+  vim.schedule(function()
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "" then M.restore(buf) end
+    end
+  end)
 end
 
 return M

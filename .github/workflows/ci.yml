@@ -43,4 +43,6 @@ jobs:
           nvim --headless "+Lazy! restore" +qa
           nvim --headless "+Lazy load mason.nvim" "+MasonInstall js-debug-adapter codelldb" +qa
       - name: Real debug sessions
-        run: nvim --headless "+luafile tests/debug/e2e.lua"
+        run: |
+          nvim --headless "+luafile tests/debug/e2e.lua"
+          ./tests/debug/persistence.sh
