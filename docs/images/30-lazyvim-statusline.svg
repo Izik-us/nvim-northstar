@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="220" viewBox="0 0 1500 220">
+  <rect width="1500" height="220" fill="#1a1b26"/>
+  <rect y="0" width="1500" height="52" fill="#16161e"/>
+  <text x="30" y="35" fill="#7aa2f7" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">NORMAL</text>
+  <rect x="175" y="0" width="240" height="52" fill="#16161e"/>
+  <text x="195" y="35" fill="#9ece6a" font-family="JetBrains Mono, monospace" font-size="22"> main</text>
+  <rect x="415" y="0" width="180" height="52" fill="#16161e"/>
+  <text x="435" y="35" fill="#bb9af7" font-family="JetBrains Mono, monospace" font-size="22">󱉭 nvim-northstar</text>
+  <text x="610" y="35" fill="#f7768e" font-family="JetBrains Mono, monospace" font-size="22"> 0   0   0   0</text>
+  <text x="850" y="35" fill="#7dcfff" font-family="JetBrains Mono, monospace" font-size="22"> lua/northstar/plugins/ui.lua ●</text>
+  <rect x="1130" y="0" width="370" height="52" fill="#16161e"/>
+  <text x="1150" y="35" fill="#9ece6a" font-family="JetBrains Mono, monospace" font-size="22"> 2   1   0</text>
+  <text x="1275" y="35" fill="#c0caf5" font-family="JetBrains Mono, monospace" font-size="22">  42%  18:32</text>
+  <text x="1410" y="35" fill="#ff9e64" font-family="JetBrains Mono, monospace" font-size="22"> 22:30</text>
+  <rect y="52" width="1500" height="168" fill="#24283b"/>
+  <text x="30" y="90" fill="#565f89" font-family="JetBrains Mono, monospace" font-size="20">-- LazyVim-style lualine layout in Northstar</text>
+  <text x="30" y="125" fill="#c0caf5" font-family="JetBrains Mono, monospace" font-size="20">local function setup_lualine()</text>
+  <text x="30" y="160" fill="#c0caf5" font-family="JetBrains Mono, monospace" font-size="20">  require("lualine").setup({ ... })</text>
+  <text x="30" y="195" fill="#7aa2f7" font-family="JetBrains Mono, monospace" font-size="20">mode · branch · root · diagnostics · file · diff · progress · location · clock</text>
+</svg>

@@ -17,15 +17,92 @@ local function lualine_theme()
 	return theme
 end
 
+local function root_dir()
+	local cwd = vim.fn.getcwd()
+	local root = vim.fs.root(0, { ".git", "package.json", "pyproject.toml", "go.mod", "Cargo.toml", "Makefile" }) or cwd
+	local name = vim.fs.basename(root)
+	if root == cwd then return nil end
+	return "󱉭 " .. name
+end
+
+local function pretty_path()
+	local path = vim.fn.expand("%:p")
+	if path == "" then return "" end
+	local cwd = vim.fn.getcwd()
+	local root = vim.fs.root(0, { ".git", "package.json", "pyproject.toml", "go.mod", "Cargo.toml", "Makefile" }) or cwd
+	local norm = path:gsub("\\", "/")
+	local norm_cwd = cwd:gsub("\\", "/")
+	local norm_root = root:gsub("\\", "/")
+	if norm:sub(1, #norm_cwd) == norm_cwd then
+		path = path:sub(#cwd + 2)
+	elseif norm:sub(1, #norm_root) == norm_root then
+		path = path:sub(#root + 2)
+	end
+	local parts = vim.split(path:gsub("\\", "/"), "/", { trimempty = true })
+	if #parts > 3 then
+		parts = { parts[1], "…", unpack(parts, #parts - 1, #parts) }
+	end
+	local value = table.concat(parts, "/")
+	if vim.bo.modified then value = value .. " ●" end
+	if vim.bo.readonly then value = "󰌾 " .. value end
+	return value
+end
+
 local function setup_lualine()
 	require("lualine").setup({
-		options = { theme = lualine_theme(), globalstatus = true, section_separators = "", component_separators = "|" },
+		options = {
+			theme = lualine_theme(),
+			globalstatus = true,
+			disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "northstar-dashboard" } },
+		},
 		sections = {
+			lualine_a = { "mode" },
+			lualine_b = { "branch" },
+			lualine_c = {
+				{
+					function() return root_dir() or "" end,
+					cond = function() return root_dir() ~= nil end,
+					color = { fg = "#bb9af7" },
+				},
+				{
+					"diagnostics",
+					symbols = { error = " ", warn = " ", info = " ", hint = " " },
+			},
+				{
+					"filetype",
+					icon_only = true,
+					separator = "",
+					padding = { left = 1, right = 0 },
+				},
+				{ pretty_path },
+			},
 			lualine_x = {
 				{ function() return require("northstar.features.debug.ui").status() end },
-				"encoding", "fileformat", "filetype",
+				{
+					function() return require("lazy.status").updates() end,
+					cond = function() return require("lazy.status").has_updates() end,
+					color = { fg = "#ff9e64" },
+				},
+				{
+					"diff",
+					symbols = { added = " ", modified = " ", removed = " " },
+					source = function()
+						local status = vim.b.gitsigns_status_dict
+						if status then
+							return { added = status.added, modified = status.changed, removed = status.removed }
+						end
+					end,
+				},
+			},
+			lualine_y = {
+				{ "progress", separator = " ", padding = { left = 1, right = 0 } },
+				{ "location", padding = { left = 0, right = 1 } },
+			},
+			lualine_z = {
+				function() return " " .. os.date("%R") end,
 			},
 		},
+		extensions = { "neo-tree", "lazy", "fzf" },
 	})
 end
 
@@ -44,11 +121,22 @@ return {
 	},
 	{
 		"nvim-lualine/lualine.nvim",
+		event = "VeryLazy",
+		init = function()
+			vim.g.lualine_laststatus = vim.o.laststatus
+			if vim.fn.argc(-1) > 0 then
+				vim.o.statusline = " "
+			else
+				vim.o.laststatus = 0
+			end
+		end,
 		dependencies = {
 			"nvim-tree/nvim-web-devicons",
 			"folke/tokyonight.nvim",
 		},
 		config = function()
+			vim.o.laststatus = vim.g.lualine_laststatus or 3
+			vim.o.showmode = false
 			setup_lualine()
 		end,
 	},

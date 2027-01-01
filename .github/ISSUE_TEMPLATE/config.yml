@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ng692/nvim-northstar/security/policy
+    about: Report vulnerabilities privately through GitHub Security Advisories.
+  - name: Troubleshooting guide
+    url: https://github.com/ng692/nvim-northstar/blob/main/docs/troubleshooting.md
+    about: Check common setup, plugin, LSP, debugger and platform problems.

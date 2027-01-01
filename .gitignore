@@ -1,4 +1,31 @@
+# Local user configuration
 northstar.user.lua
-*.log
-.DS_Store
+.nvim.lua
 .luarc.json
+
+# Local runtime and harness state
+.nsoh/
+.pytest_cache/
+*.log
+*.pid
+
+# Python / Node local environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+node_modules/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Neovim local state
+*.spl
+*.swp
+*.swo
+*~
