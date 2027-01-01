@@ -11,6 +11,12 @@ Northstar is a modular Neovim distribution. `init.lua` delegates to `northstar.s
 - **Integrations** provide boundaries to external systems, including NSOH.
 - **Utilities** provide shared process, shell, path, desktop notification and table helpers.
 
+## Debugger
+
+`features/debug/` is split by concern: `init.lua` assembles it; `python.lua`, `native.lua`, `go.lua` and
+`javascript.lua` each define adapters and configurations; `breakpoints.lua`, `keymaps.lua`, `ui.lua` and `util.lua`
+are shared. `plugins/debugging.lua` only declares plugins and lazy-load triggers.
+
 ## NSOH integration boundary
 
 The NSOH client remains the process/RPC orchestrator to preserve the existing protocol and safety behaviour. Public access is separated into transport (`rpc.lua`), panel (`panel.lua`), patch lifecycle (`patches.lua`) and command-registration (`commands.lua`) modules. These modules expose stable contracts and delegate to the client; they do not duplicate the agent loop, patch validation or apply safety.
@@ -23,4 +29,4 @@ The profile resolver composes inherited feature maps. The plugin registry receiv
 
 ## Validation
 
-Run `nvim --headless -u NONE -l tests/run.lua` from the repository root. The suite covers profile resolution, plugin graph selection, runner command construction, NSOH public API contracts and dashboard data access. Native Windows/Linux/macOS CI remains necessary for shell and operating-system behaviour.
+Run `nvim --headless -u NONE -l tests/run.lua` from the repository root. The suite covers debugger helpers, agent editor permissions, profile resolution, plugin graph selection, runner command construction, NSOH public API contracts and dashboard data access. Native Windows/Linux/macOS CI remains necessary for shell and operating-system behaviour.

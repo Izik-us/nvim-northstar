@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+
+### Added
+- Modular debugger for Python, C, C++, Rust, Go, JavaScript and TypeScript, with persistent breakpoints and real-session tests.
+- `nsoh.editor_access` (default `confirm`) for agent requests that execute or overwrite.
+- Autocommands, filetype settings, snippets, more runners and language servers, CI, installers, documentation.
+
+### Fixed
+- Dashboard load average on Linux and macOS.
+- First-start errors before the Mason registry or `tree-sitter` CLI were available.
+- Hardcoded personal project paths; `:NsohCli` ignoring `nsoh.command`; unreadable hover highlight.
+- `:DapContinue` and related commands not loading the debugger.
+
 - Raised the supported runtime floor to Neovim 0.13.
 - Added the NORTHSTAR startup dashboard with quick launch actions, command/keymap reference, usage tips, and runtime context.
 - Added pinned starfall.nvim integration with `<leader>ss` / `:StarfallToggle`.

@@ -8,6 +8,11 @@ function M.setup()
     vim.api.nvim_create_autocmd(events, opts)
   end
 
+  -- Some themes make the hover target unreadable; draw it like a selection.
+  local function readable_hover() vim.api.nvim_set_hl(0, "LspReferenceTarget", { link = "Visual" }) end
+  on("ColorScheme", { callback = vim.schedule_wrap(readable_hover) })
+  on("VimEnter", { callback = vim.schedule_wrap(readable_hover) })
+
   on("TextYankPost", { desc = "Highlight yanked text", callback = function() vim.hl.on_yank() end })
 
   on("BufReadPost", {

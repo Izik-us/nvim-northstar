@@ -1,13 +1,21 @@
-# Plugin architecture
+# Plugins
 
-Plugin specifications are grouped by capability under `lua/northstar/plugins/`. `lua/northstar/plugins/registry.lua` builds the complete spec from the resolved configuration before lazy.nvim is called.
+Versions are pinned in `lazy-lock.json`. Specs live in `lua/northstar/plugins/`.
 
-Disabled module groups are not required or evaluated. The optional ProjectHub specification is filtered separately from the navigation group. This means the `core` profile does not install or load the developer plugin groups merely because their Lua modules exist in the distribution.
+| Area | Plugins |
+|---|---|
+| Manager | lazy.nvim |
+| Appearance | moonlight, lualine, bufferline, web-devicons, mini.icons, starfall, which-key |
+| Navigation | telescope, fzf-lua, neo-tree, projecthub, xmap, plenary, nui, snacks |
+| Completion and snippets | blink.cmp, friendly-snippets, nvim-autopairs |
+| Language tooling | nvim-lspconfig, mason, mason-lspconfig, mason-tool-installer, lazydev, conform, nvim-treesitter |
+| Debugging | nvim-dap, nvim-dap-ui, nvim-dap-virtual-text, nvim-nio, mason-nvim-dap |
+| Git | gitsigns, diffview, codediff, neogit, atlas (Jira/Bitbucket; needs your own credentials) |
+| Markdown | render-markdown, vellum |
+| Terminal and practice | toggleterm, tuna (competitive programming) |
 
-Plugin dependencies declared inside an enabled specification remain lazy.nvim-managed. A dependency that is also declared as a top-level feature plugin is only present when that feature is enabled; feature-specific plugin modules should not declare dependencies on disabled feature plugins.
+## Adding a plugin
 
-To add a plugin:
-1. Add its spec to the appropriate capability module.
-2. If it is feature-specific within a shared module, filter it in `plugins/registry.lua`.
-3. Add a registry test for enabled and disabled profiles.
-4. Update `lazy-lock.json` through lazy.nvim after validating the plugin.
+1. Add its spec to the matching module.
+2. Gate feature-specific specs in `plugins/registry.lua` and add a registry test.
+3. Install through lazy.nvim and commit the lockfile change.

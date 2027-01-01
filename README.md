@@ -1,33 +1,49 @@
 # Northstar
 
-NORTHSTAR is a full-featured, modular Neovim distribution built around a fast engineering workflow, a futuristic startup dashboard, ambient starfall, and first-class NSOH integration. It currently targets **Neovim 0.13+**.
+A modular Neovim distribution for engineering work: a multi-language debugger, LSP, completion, Git, a live dashboard and optional [NSOH](https://github.com/Izik-us/nsoh-harness) agent integration. Requires **Neovim 0.13+**.
 
-## Status
+![Dashboard](docs/images/01-dashboard.png)
 
-The native startup dashboard identifies the distro as NORTHSTAR and displays locally collected host, CPU, memory, uptime, disk, project, Git, recent-file, and plugin-runtime information. It refreshes while open and exposes quick launch actions. Values that the operating system does not expose are marked unavailable rather than fabricated. See [Dashboard](docs/dashboard.md). `:NorthstarDashboard` reopens it at any time.
+![Debugging Python](docs/images/09-debug-python.png)
 
-## Installation
+## Features
 
-Back up your existing Neovim configuration, then clone this repository into your Neovim config directory. On Windows this is normally `%LOCALAPPDATA%\nvim`; on Linux/macOS it is normally `~/.config/nvim`. Start Neovim and allow lazy.nvim to install plugins.
+- **Debugger** for Python, C, C++, Rust, Go, JavaScript and TypeScript, with persistent breakpoints and `.vscode/launch.json` support.
+- **Editing:** LSP, completion, formatting, Treesitter, snippets.
+- **Navigation:** Telescope, Neo-tree, buffers, ProjectHub, minimap.
+- **Git:** gitsigns, Diffview, Neogit.
+- **Running code:** `<leader>x` runs the current file; floating terminal.
+- **Profiles:** `core`, `developer`, `scientific`, `ai_engineering`.
 
-## Requirements
+See the [gallery](docs/gallery.md) for every screen.
 
-- Neovim 0.13+
-- Git
-- Network access for first-time plugin installation
-- Optional language tools: Python, clang/gcc, Rust, language servers, formatters and debuggers
-- Optional NSOH CLI (`nsoh` on PATH)
+## Install
 
-Run `:NorthstarHealth` after startup. Persistent overrides live in
-`northstar.user.lua` beside `init.lua`; see [Configuration](docs/configuration.md)
-for precedence and examples.
+```sh
+git clone <your-repository-url> northstar && cd northstar
+./scripts/install.sh          # Linux / macOS
+pwsh -File scripts/install.ps1   # Windows
+```
 
-## Profiles
+An existing configuration is moved to a timestamped backup. Details and requirements: [installation](docs/installation.md).
 
-Northstar provides `core`, `developer`, `scientific`, and `ai_engineering`
-profiles. Profile selection controls both feature initialisation and the
-plugin graph passed to lazy.nvim. See [Profiles](docs/profiles.md).
+Then run `nvim` and `:checkhealth northstar.core`.
 
-## Starfall
+## Documentation
 
-Starfall.nvim is pinned in the distro and starts automatically during Neovim startup. The NORTHSTAR dashboard is intentionally eligible for the animation. Press `<leader>ss` or run `:StarfallToggle` to toggle ambient twinkling stars, falling stars, and golden shooting stars in eligible windows.
+| | |
+|---|---|
+| [Installation](docs/installation.md) | [Debugging](docs/debugging.md) |
+| [Configuration](docs/configuration.md) | [Keymaps](docs/keymaps.md) |
+| [Profiles](docs/profiles.md) | [Commands](docs/commands.md) |
+| [Plugins](docs/plugins.md) | [Languages](docs/languages.md) |
+| [NSOH agent](docs/nsoh.md) | [Dashboard](docs/dashboard.md) |
+| [Architecture](docs/architecture.md) | [Troubleshooting](docs/troubleshooting.md) |
+
+## Platform status
+
+Developed and tested on Linux. macOS and Windows are targeted by the CI workflow and installers but have not yet been verified.
+
+## License
+
+MIT. See [LICENSE](LICENSE), [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).

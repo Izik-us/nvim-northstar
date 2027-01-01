@@ -24,7 +24,7 @@ require("northstar").setup({
 
 ## Feature ownership
 
-- `developer`: completion, LSP, formatting, debugging, Git, navigation and productivity plugin groups.
+- `developer`: completion, LSP, formatting, debugger, Git, navigation and productivity plugin groups.
 - `runner`: ToggleTerm and the save-and-run command.
 - `nsoh`: NSOH client, RPC commands and patch workflow.
 - `markdown`: Vellum and Markdown preview command.

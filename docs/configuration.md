@@ -1,68 +1,36 @@
 # Configuration
 
-Northstar configuration is resolved in this order (later entries win):
+Later entries win:
 
-1. Distribution defaults in `lua/northstar/defaults.lua`.
-2. The selected profile in `lua/northstar/profiles/`.
-3. Persistent user overrides in `stdpath("config")/northstar.user.lua`.
-4. The table passed to `require("northstar").setup({...})`.
+1. `lua/northstar/defaults.lua`
+2. The selected profile
+3. `northstar.user.lua` beside `init.lua`
+4. A table passed to `require("northstar").setup({...})`
 
-The user file is Lua and must return a table. It is not overwritten by Northstar.
-
-## Persistent user configuration
-
-Create `northstar.user.lua` beside your `init.lua`:
+`northstar.user.lua` is ignored by Git and must return a table. Restart after changing it.
 
 ```lua
 return {
   profile = "developer",
-  features = {
-    nsoh = true,
-    runner = true,
-    markdown = true,
-    scientific = false,
-    projects = true,
-  },
-  ui = {
-    theme = "moonlight",
-    transparent = true,
-  },
-  nsoh = {
-    command = { "nsoh" },
-    panel_style = "float",
-  },
+  features = { nsoh = true, runner = true, markdown = true, projects = true, scientific = false },
+  ui = { theme = "moonlight", transparent = true },
+  projects = { roots = { { "~/code", 2 } } },  -- { folder, search depth }
+  autosave = { enabled = true, delay = 1000 },
+  notifications = { enabled = true, when = "unfocused" },
+  nsoh = { command = { "nsoh" }, panel_style = "split", editor_access = "confirm" },
+  debug = { native_backend = "codelldb" },     -- see debugging.md
 }
 ```
 
-You can locate the file from Neovim with:
-
-```vim
-:lua print(require("northstar.config").user_config_path())
-```
-
-## Feature overrides
-
-Feature overrides are merged after the profile. For example, a minimal core profile can selectively enable the runner:
-
-```lua
-require("northstar").setup({
-  profile = "core",
-  features = { runner = true },
-})
-```
-
-Explicit setup arguments override the persistent user file. Restart Neovim after changing the configuration.
-
-## Supported UI settings
-
-`ui.theme` currently supports `moonlight`. `ui.transparent` must be a boolean.
-
 ## Autosave
 
-Modified files are saved one second after you stop editing and when you leave the buffer or window. `u` still undoes, and the undone text is saved too. Files changed on disk by another program are never overwritten. Autosave does not run the formatter; `:w` on a changed buffer or `<leader>cf` does.
+On by default: modified files are saved after a pause and when you leave the buffer. Undo still works. Files changed
+on disk by another program are not overwritten. Autosave does not format. Toggle with `<leader>ua`.
 
-Toggle it with `<leader>ua` or `:NorthstarAutosave`. To change the default, add this to `northstar.user.lua`:
+## Appearance
 
-```lua
-return { autosave = { enabled = false, delay = 2000 } }
-```
+`moonlight` is the only bundled theme. `:NorthstarTransparent` toggles transparency; `<leader>ss` toggles the starfield.
+
+## Per-language settings and snippets
+
+Edit `after/ftplugin/<filetype>.lua` and `snippets/<language>.json` (register new files in `snippets/package.json`).
