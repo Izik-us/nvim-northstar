@@ -1,4 +1,7 @@
 -- Structural validation; run with `nvim --headless -u NONE -l scripts/validate.lua`.
+vim.opt.rtp:prepend(vim.fn.getcwd())
+package.path = vim.fn.getcwd() .. "/lua/?.lua;" .. vim.fn.getcwd() .. "/lua/?/init.lua;" .. package.path
+
 local required = {
   "northstar",
   "northstar.config",
