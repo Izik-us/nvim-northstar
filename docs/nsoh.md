@@ -16,8 +16,9 @@ Code the model reads can try to steer it, so keep `"confirm"` for untrusted repo
 
 ## Symbols and languages
 
-Harness behaviour, observed in one test of about 25 files:
+Harness behaviour, observed in one test of about 25 files (commit `f9609a0` plus local changes):
 
 - `list_symbols`, `language_symbols` and `read_symbol` are agent tools that cover languages beyond Python.
   Many languages need grammars first: `nsoh-ts-install <language>`.
-- Find, reach and impact (`<leader>af`, `<leader>ae`, `<leader>aw`) returned only Python results.
+- Find (`<leader>af`) returns only Python results unless the harness has the `find-non-python` patch.
+- Reach and impact (`<leader>ae`, `<leader>aw`) should be treated as Python features.

@@ -8,6 +8,7 @@ A modular Neovim distribution for engineering work: a multi-language debugger, L
 
 ## Features
 
+- **Theme:** [Tokyo Night](https://github.com/folke/tokyonight.nvim) moon, transparent by default.
 - **Debugger** for Python, C, C++, Rust, Go, JavaScript and TypeScript, with persistent breakpoints and `.vscode/launch.json` support.
 - **Editing:** LSP, completion, formatting, Treesitter, snippets.
 - **Navigation:** Telescope, Neo-tree, buffers, ProjectHub, minimap.
