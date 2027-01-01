@@ -15,6 +15,7 @@ local defaults = {
 	panel_style = "split", -- "split" or "float"
 	float_width = 0.8,
 	float_height = 0.75,
+	editor_access = "confirm",
 	tui_command = nil,
 }
 
@@ -275,8 +276,36 @@ local function resolve_buffer(params)
 	return vim.api.nvim_get_current_buf()
 end
 
+-- The agent's requests are produced by a language model reading untrusted code,
+-- so anything that can execute or overwrite is checked here as well as in NSOH.
+local guarded = { command = "command", lua = "code", terminal = "command", write_buffer = "content" }
+
+local function authorize_editor(method, params)
+	if method == "diffview" and tostring(params.args or ""):find("[\r\n]") then
+		error("diffview arguments must be a single line")
+	end
+	local field = guarded[method]
+	if not field or (method == "terminal" and tostring(params.command or "") == "") then
+		return
+	end
+	local policy = config.editor_access or "confirm"
+	if policy == "allow" then
+		return
+	end
+	if policy ~= "confirm" then
+		error("editor access is disabled (nsoh.editor_access = '" .. tostring(policy) .. "')")
+	end
+	local detail = truncate_utf8(tostring(params[field] or ""), 800)
+	desktop("NSOH wants to act in your editor", method)
+	local answer = vim.fn.confirm("NSOH wants to run Neovim '" .. method .. "':\n\n" .. detail, "&Allow once\n&Deny", 2)
+	if answer ~= 1 then
+		error("denied by the user")
+	end
+end
+
 local function editor_dispatch(method, params)
 	params = params or {}
+	authorize_editor(method, params)
 	if method == "context" then
 		local buffer = vim.api.nvim_get_current_buf()
 		local win = vim.api.nvim_get_current_win()
@@ -1579,5 +1608,8 @@ function M.setup(options)
 
 	return M
 end
+
+-- Exposed for tests.
+M._editor_dispatch = editor_dispatch
 
 return M

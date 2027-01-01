@@ -1,115 +1,52 @@
+local state = require("northstar.state")
+local options = vim.tbl_deep_extend("force", vim.deepcopy(require("northstar.defaults").debug),
+  (state.config or {}).debug or {})
+local keymaps = require("northstar.features.debug.keymaps")
+
+-- Restoring saved breakpoints needs nvim-dap as soon as a file is opened.
+local function has_saved_breakpoints()
+  local dir = vim.fs.joinpath(vim.fn.stdpath("state"), "northstar", "breakpoints")
+  return options.persist_breakpoints and vim.uv.fs_stat(dir) ~= nil
+end
+
 return {
-	{
-		"mfussenegger/nvim-dap",
-		cmd = { "DapUiOpen", "DapUiClose", "DapUiToggle" },
-		-- Without these the debug keys would not exist until a DapUi command ran.
-		keys = {
-			{ "<leader>db", desc = "Toggle breakpoint" },
-			{ "<leader>dB", desc = "Conditional breakpoint" },
-			{ "<leader>dc", desc = "Start / continue debugging" },
-			{ "<leader>do", desc = "Step over" },
-			{ "<leader>di", desc = "Step into" },
-			{ "<leader>dO", desc = "Step out" },
-			{ "<leader>dt", desc = "Terminate debugging" },
-			{ "<leader>du", desc = "Toggle debug UI" },
-		},
-		dependencies = {
-			"rcarriga/nvim-dap-ui",
-			"nvim-neotest/nvim-nio",
-			{
-				"jay-babu/mason-nvim-dap.nvim",
-				dependencies = { "mason-org/mason.nvim" },
-			},
-		},
-		config = function()
-			local dap = require("dap")
-			local dapui = require("dapui")
+  {
+    "mfussenegger/nvim-dap",
+    event = has_saved_breakpoints() and { "BufReadPre" } or nil,
+    cmd = {
+      "DapContinue", "DapToggleBreakpoint", "DapNew", "DapStepOver", "DapStepInto", "DapStepOut",
+      "DapTerminate", "DapToggleRepl", "DapShowLog", "DapUiOpen", "DapUiClose", "DapUiToggle",
+      "NorthstarDebugInfo",
+    },
+    keys = keymaps.lazy_keys(),
+    dependencies = {
+      "rcarriga/nvim-dap-ui",
+      "nvim-neotest/nvim-nio",
+      "theHamsta/nvim-dap-virtual-text",
+      { "jay-babu/mason-nvim-dap.nvim", dependencies = { "mason-org/mason.nvim" } },
+    },
+    config = function()
+      local debugger = require("northstar.features.debug")
+      debugger.setup()
 
-			dapui.setup()
-			require("northstar.core.transparency").apply_plugin_highlights()
+      require("mason-nvim-dap").setup({
+        ensure_installed = options.install_adapters and #vim.api.nvim_list_uis() > 0
+          and debugger.adapters_to_install() or {},
+        automatic_installation = false,
+        -- No handlers: Northstar defines adapters itself, so nothing is duplicated.
+      })
 
-			-- Install and configure the Mason-provided debug adapters.
-			-- "python" maps to debugpy; "codelldb" provides LLDB debugging.
-			require("mason-nvim-dap").setup({
-				ensure_installed = { "python", "codelldb" },
-				handlers = {},
-			})
-
-			dap.listeners.after.event_initialized["dapui_config"] = function()
-				dapui.open()
-			end
-
-			dap.listeners.before.event_terminated["dapui_config"] = function()
-				dapui.close()
-			end
-
-			dap.listeners.before.event_exited["dapui_config"] = function()
-				dapui.close()
-			end
-
-			local function layout_arg(args)
-				if args.args == "" then
-					return nil
-				end
-				local layout = tonumber(args.args)
-				if not layout then
-					vim.notify("DAP UI layout must be a number.", vim.log.levels.ERROR, { title = "DAP UI" })
-					return false
-				end
-				return layout
-			end
-
-			local function dapui_command(action)
-				return function(args)
-					local layout = layout_arg(args)
-					if layout == false then
-						return
-					end
-					dapui[action](layout and { layout = layout } or {})
-				end
-			end
-
-			vim.api.nvim_create_user_command("DapUiOpen", dapui_command("open"), {
-				nargs = "?",
-				force = true,
-				desc = "Open DAP UI layouts",
-			})
-			vim.api.nvim_create_user_command("DapUiClose", dapui_command("close"), {
-				nargs = "?",
-				force = true,
-				desc = "Close DAP UI layouts",
-			})
-			vim.api.nvim_create_user_command("DapUiToggle", dapui_command("toggle"), {
-				nargs = "?",
-				force = true,
-				desc = "Toggle DAP UI layouts",
-			})
-
-			-- Debug keymaps
-			vim.keymap.set("n", "<leader>db", dap.toggle_breakpoint, {
-				desc = "Toggle breakpoint",
-			})
-			vim.keymap.set("n", "<leader>dB", function()
-				dap.set_breakpoint(vim.fn.input("Breakpoint condition: "))
-			end, { desc = "Conditional breakpoint" })
-			vim.keymap.set("n", "<leader>dc", dap.continue, {
-				desc = "Start / continue debugging",
-			})
-			vim.keymap.set("n", "<leader>do", dap.step_over, {
-				desc = "Step over",
-			})
-			vim.keymap.set("n", "<leader>di", dap.step_into, {
-				desc = "Step into",
-			})
-			vim.keymap.set("n", "<leader>dO", dap.step_out, {
-				desc = "Step out",
-			})
-			vim.keymap.set("n", "<leader>dt", dap.terminate, {
-				desc = "Terminate debugging",
-			})
-			vim.keymap.set("n", "<leader>du", dapui.toggle, {
-				desc = "Toggle debug UI",
-			})
-		end,
-	},
+      for command, action in pairs({ DapUiOpen = "open", DapUiClose = "close", DapUiToggle = "toggle" }) do
+        vim.api.nvim_create_user_command(command, function(args)
+          local layout = args.args ~= "" and tonumber(args.args) or nil
+          if args.args ~= "" and not layout then
+            vim.notify("DAP UI layout must be a number.", vim.log.levels.ERROR)
+            return
+          end
+          require("dapui")[action](layout and { layout = layout } or {})
+        end, { nargs = "?", desc = command })
+      end
+      require("northstar.core.transparency").apply_plugin_highlights()
+    end,
+  },
 }
