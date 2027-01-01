@@ -100,6 +100,11 @@ return {
 				},
 			})
 
+			-- basedpyright's default is very strict; match Pyright's usual level.
+			vim.lsp.config("basedpyright", {
+				settings = { basedpyright = { analysis = { typeCheckingMode = "standard" } } },
+			})
+
 			-- Background indexing and richer completion for C/C++ projects.
 			-- clangd still needs compile_commands.json (or equivalent include flags)
 			-- to resolve project-specific headers correctly.
