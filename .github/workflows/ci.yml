@@ -1,0 +1,46 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with: { neovim: true, version: stable }
+      - name: Unit and structural tests
+        run: |
+          nvim --headless -u NONE -l tests/run.lua
+          nvim --headless -u NONE -l scripts/validate.lua
+  debug-e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with: { neovim: true, version: stable }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Toolchains and adapters
+        run: |
+          sudo apt-get update && sudo apt-get install -y lldb gdb
+          python3 -m pip install --break-system-packages debugpy
+          go install github.com/go-delve/delve/cmd/dlv@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          npm install -g tsx
+      - name: Install Northstar
+        run: |
+          mkdir -p "$HOME/.config" && ln -s "$PWD" "$HOME/.config/nvim"
+          nvim --headless "+Lazy! restore" +qa
+          nvim --headless "+Lazy load mason.nvim" "+MasonInstall js-debug-adapter codelldb" +qa
+      - name: Real debug sessions
+        run: nvim --headless "+luafile tests/debug/e2e.lua"
