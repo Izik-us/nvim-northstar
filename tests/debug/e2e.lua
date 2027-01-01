@@ -52,7 +52,14 @@ local function run(case, label)
   dap.set_breakpoint()
 
   local stopped, terminated
-  dap.listeners.after.event_stopped.e2e = function(session, body) stopped = { session = session, body = body } end
+  -- Accept the stop at our line; an adapter may pause elsewhere on the way.
+  local seen_line
+  dap.listeners.after.event_stopped.e2e = function(session, body)
+    session:request("stackTrace", { threadId = body.threadId, levels = 1 }, function(e, response)
+      seen_line = not e and response.stackFrames[1] and response.stackFrames[1].line
+      if seen_line == case.line then stopped = { session = session, body = body } end
+    end)
+  end
   dap.listeners.after.event_terminated.e2e = function() terminated = true end
 
   local config
@@ -63,7 +70,7 @@ local function run(case, label)
   dap.run(config)
   if not vim.wait(90000, function() return stopped ~= nil or terminated end, 50) or not stopped then
     dap.terminate()
-    return report("FAIL", label, "never stopped at the breakpoint")
+    return report("FAIL", label, "never stopped at the breakpoint (last line " .. tostring(seen_line) .. ")")
   end
 
   local session = stopped.session

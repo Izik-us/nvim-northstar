@@ -91,6 +91,47 @@ local function pick_program()
   return path
 end
 
+local function has_breakpoint(frame)
+  local path = frame.source and frame.source.path
+  local buf = path and vim.fn.bufnr(path) or -1
+  if buf < 0 then return false end
+  for _, bp in ipairs(require("dap.breakpoints").get(buf)[buf] or {}) do
+    if bp.line == frame.line then return true end
+  end
+  return false
+end
+
+-- GDB before 16 starts the program as soon as it sees `launch`, so a short
+-- program can finish before its breakpoints arrive. We pause it at main, let
+-- the breakpoints be applied, then resume without bothering the user.
+function M.patch_gdb(dap)
+  dap.listeners.after.initialize.northstar_gdb = function(session)
+    -- GDB also advertises exception filters it rejects before the program runs.
+    if session.adapter.id == "gdb" and session.capabilities then
+      session.capabilities.exceptionBreakpointFilters = nil
+    end
+  end
+  dap.listeners.after.event_stopped.northstar_gdb = function(session, body)
+    if session.adapter.id ~= "gdb" or not session.config.northstar_resume_from_main
+      or session.northstar_passed_main then
+      return
+    end
+    session.northstar_passed_main = true
+    local attempts = 0
+    local function resume()
+      attempts = attempts + 1
+      if not session.initialized and attempts < 200 then return vim.defer_fn(resume, 25) end
+      session:request("stackTrace", { threadId = body.threadId, levels = 1 }, function(err, response)
+        local frame = not err and response and response.stackFrames[1]
+        if frame and not has_breakpoint(frame) then
+          session:request("continue", { threadId = body.threadId }, function() end)
+        end
+      end)
+    end
+    resume()
+  end
+end
+
 function M.setup(dap, options)
   local function adapter(callback)
     local name, spec = M.backend(options.native_backend)
@@ -101,15 +142,20 @@ function M.setup(dap, options)
     end
     spec.id = name
     spec.options = vim.tbl_extend("keep", spec.options or {}, { initialize_timeout_sec = 30 })
+    if name == "gdb" then
+      spec.enrich_config = function(config, on_config)
+        local final = vim.deepcopy(config)
+        if final.request == "launch" and not final.stopAtBeginningOfMainSubprogram and not final.stopOnEntry then
+          final.stopAtBeginningOfMainSubprogram = true
+          final.northstar_resume_from_main = true
+        end
+        on_config(final)
+      end
+    end
     callback(spec)
   end
   dap.adapters.native = adapter
-  -- GDB advertises exception filters but rejects them before the program runs.
-  dap.listeners.after.initialize.northstar_gdb = function(session)
-    if session.adapter.id == "gdb" and session.capabilities then
-      session.capabilities.exceptionBreakpointFilters = nil
-    end
-  end
+  M.patch_gdb(dap)
   -- Names used by VS Code launch.json files.
   dap.adapters.codelldb = adapter
   dap.adapters.lldb = adapter
