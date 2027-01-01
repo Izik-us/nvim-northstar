@@ -138,7 +138,7 @@ opaque backgrounds and the Tuna menu.
 Clone the repository, enter it and run the installer for your platform:
 
 ```sh
-git clone https://github.com/ng692/nvim-northstar.git northstar
+git clone https://github.com/Izik-us/nvim-northstar.git northstar
 cd northstar
 ./scripts/install.sh          # Linux / macOS
 pwsh -File scripts/install.ps1 # Windows
