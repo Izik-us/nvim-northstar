@@ -1,7 +1,13 @@
+local has = function(name) return vim.fn.executable(name) == 1 end
+
 local mason_tools = {
 	"clang-format",
 	"stylua",
 }
+-- nvim-treesitter's main branch compiles parsers with the tree-sitter CLI.
+if not has("tree-sitter") then
+	table.insert(mason_tools, "tree-sitter-cli")
+end
 
 local function mason_tools_info()
 	local mr = require("mason-registry")
@@ -106,20 +112,19 @@ return {
 				},
 			})
 
-			local servers = {
-				"lua_ls",
-				"ruff",
-				"clangd",
-				"rust_analyzer",
-			}
+			local servers = require("northstar.core.servers").list()
 
 			-- Set up Mason-LSPconfig after the local LSP configuration is defined.
 			-- We explicitly enable the servers below rather than relying on the
 			-- automatic-enable side effect.
-			require("mason-lspconfig").setup({
-				ensure_installed = servers,
-				automatic_enable = false,
-			})
+			-- On a first start the Mason registry is not downloaded yet, and server
+			-- names cannot be resolved until it is.
+			require("mason-registry").refresh(vim.schedule_wrap(function()
+				require("mason-lspconfig").setup({
+					ensure_installed = #vim.api.nvim_list_uis() > 0 and servers or {},
+					automatic_enable = false,
+				})
+			end))
 
 			vim.lsp.enable(servers)
 

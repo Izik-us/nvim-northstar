@@ -33,6 +33,12 @@ local function setup_lualine(theme)
 	}
 	require("lualine").setup({
 		options = { theme = transparent_theme, globalstatus = true, section_separators = "", component_separators = "|" },
+		sections = {
+			lualine_x = {
+				{ function() return require("northstar.features.debug.ui").status() end },
+				"encoding", "fileformat", "filetype",
+			},
+		},
 	})
 end
 

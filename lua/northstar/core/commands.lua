@@ -19,6 +19,12 @@ vim.keymap.set("t", "<C-q>", [[<C-\><C-n>]], {
 
 local floating_terminal_choices = {}
 
+-- The configured NSOH command, e.g. { "python", "-m", "nsoh" }.
+local function nsoh_argv()
+	local command = (((require("northstar.state").config or {}).nsoh or {}).command) or { "nsoh" }
+	return type(command) == "string" and { command } or command
+end
+
 local function quote_terminal_arg(value, shell_name)
 	value = tostring(value)
 	if shell_name:match("powershell") or shell_name:match("pwsh") then
@@ -55,18 +61,14 @@ local function floating_terminal_switch()
 	local choices = {
 		{ label = "Current shell", count = 1, command = nil },
 	}
-	local nsoh = vim.fn.exepath("nsoh")
-	if nsoh ~= "" then
+	local argv = nsoh_argv()
+	if vim.fn.executable(argv[1]) == 1 then
+		local rest = vim.list_slice(argv, 2)
+		vim.list_extend(rest, { "--repo", cwd })
 		table.insert(choices, {
 			label = "NSOH CLI",
 			count = 2,
-			command = terminal_command(nsoh, { "--repo", cwd }),
-		})
-	elseif vim.fn.executable("python") == 1 then
-		table.insert(choices, {
-			label = "NSOH CLI",
-			count = 2,
-			command = terminal_command("python", { "-m", "nsoh", "--repo", cwd }),
+			command = terminal_command(vim.fn.exepath(argv[1]), rest),
 		})
 	end
 	local programs = {
@@ -126,7 +128,8 @@ vim.api.nvim_create_user_command("NsohCli", function(args)
 		return
 	end
 	local root = vim.fn.getcwd()
-	local command = "nsoh --repo " .. vim.fn.shellescape(root)
+	local command = table.concat(vim.tbl_map(vim.fn.shellescape, nsoh_argv()), " ")
+		.. " --repo " .. vim.fn.shellescape(root)
 	if args.args ~= "" then
 		command = command .. " " .. args.args
 	else
@@ -247,7 +250,7 @@ end, { desc = "Open per-user NSOH config directory" })
   vim.api.nvim_create_user_command("NorthstarFeatures", function() vim.notify(vim.inspect(require("northstar.state").config.features)) end, { desc = "Show Northstar feature flags" })
   vim.api.nvim_create_user_command("NorthstarReload", function() vim.notify("Restart Neovim to reload all Northstar modules safely.") end, { desc = "Show reload guidance" })
 
-  local lsp_servers = { "lua_ls", "ruff", "clangd", "rust_analyzer" }
+  local lsp_servers = require("northstar.core.servers").list()
 
   vim.api.nvim_create_user_command("LspInfo", function()
     local clients = vim.lsp.get_clients({ bufnr = 0 })

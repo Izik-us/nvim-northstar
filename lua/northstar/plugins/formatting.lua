@@ -23,6 +23,7 @@ return {
 				c = { "clang_format" },
 				cpp = { "clang_format" },
 				rust = { "rustfmt", lsp_format = "fallback" },
+				go = { "gofmt" },
 			},
 			-- Manual saves format; autosaves leave your text as you typed it.
 			format_on_save = function(bufnr)

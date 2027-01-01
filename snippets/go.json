@@ -1,0 +1,12 @@
+{
+  "Main package": {
+    "prefix": "main",
+    "body": [
+      "package main",
+      "",
+      "func main() {",
+      "\t${1}",
+      "}"
+    ]
+  }
+}

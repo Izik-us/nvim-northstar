@@ -1,5 +1,3 @@
-local onedrive_desktop = vim.env.ONEDRIVE and vim.fs.joinpath(vim.env.ONEDRIVE, "Desktop") or vim.fn.expand("~/OneDrive/Desktop")
-
 return {
 	{
 		"nvim-neo-tree/neo-tree.nvim",
@@ -85,17 +83,10 @@ return {
 			git = {
 				command = vim.fn.exepath("git") ~= "" and vim.fn.exepath("git") or nil,
 			},
-			roots = vim.fn.isdirectory(onedrive_desktop) == 1 and {
-				{ onedrive_desktop, 1 },
-			} or {},
-			extra = {
-				vim.fn.expand("~/.config/nvim"),
-				onedrive_desktop,
-			},
-			sound = {
-				enabled = true,
-				volume = 0.5,
-			},
+			-- Add your own project folders in northstar.user.lua: projects.roots
+			roots = ((require("northstar.state").config or {}).projects or {}).roots or {},
+			extra = { vim.fn.stdpath("config") },
+			sound = { enabled = false, volume = 0.5 },
 		},
 		config = function(_, opts)
 			require("projecthub").setup(opts)

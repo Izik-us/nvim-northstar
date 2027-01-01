@@ -139,9 +139,9 @@ local function system_info()
   if vim.fn.has("win32") == 1 then
     load_label, load = "CPU LOAD", windows_cpu_load()
   elseif type(uv.loadavg) == "function" then
-    local ok, values = pcall(uv.loadavg)
-    if ok and type(values) == "table" and type(values[1]) == "number" then
-      load = string.format("%.2f  %.2f  %.2f", values[1], values[2], values[3])
+    local ok, one, five, fifteen = pcall(uv.loadavg) -- three return values
+    if ok and type(one) == "number" then
+      load = string.format("%.2f  %.2f  %.2f", one, five, fifteen)
     end
   end
 

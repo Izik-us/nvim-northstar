@@ -42,6 +42,20 @@ function M.check()
     end
   end
 
+  health.start("Northstar: debugging")
+  if not (config.features and config.features.developer) then
+    health.info("disabled in this profile")
+  else
+    for _, row in ipairs(require("northstar.features.debug").report()) do
+      if row[2] then health.ok(row[1]) else health.info(row[1] .. ": adapter not available") end
+    end
+  end
+  if vim.fn.executable("tree-sitter") == 1 then
+    health.ok("tree-sitter CLI found")
+  else
+    health.warn("tree-sitter CLI not found; parsers cannot be built", { "Run :MasonInstall tree-sitter-cli" })
+  end
+
   health.start("Northstar: plugins")
   local ok, lazy = pcall(require, "lazy")
   if ok then

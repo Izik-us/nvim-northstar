@@ -31,6 +31,7 @@ return {
     install_adapters = true,
     native_backend = "codelldb", -- "codelldb", "lldb-dap" or "gdb"
   },
+  projects = { roots = {} }, -- e.g. { { "~/code", 2 } }
   autosave = { enabled = true, delay = 1000 },
   notifications = { enabled = true, when = "unfocused" },
 }

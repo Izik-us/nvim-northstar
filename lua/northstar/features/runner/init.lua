@@ -16,6 +16,16 @@ local compile_then_run = function(compile, run)
 	return platform.compile_then_run(compile, run, is_windows, is_powershell)
 end
 
+-- Interpreted languages: filetype = { program, arguments before the file }.
+local simple = {
+	javascript = { "node", "" },
+	typescript = { "tsx", "" },
+	go = { "go", "run" },
+	sh = { "bash", "" },
+	bash = { "bash", "" },
+	lua = { "nvim", "-l" },
+}
+
 vim.keymap.set("n", "<leader>x", function()
 	local path = vim.fn.expand("%:p")
 	local filetype = vim.bo.filetype
@@ -111,6 +121,13 @@ vim.keymap.set("n", "<leader>x", function()
 
 			command = compile_then_run(compile, run)
 		end
+	elseif simple[filetype] then
+		local program, argv = simple[filetype][1], simple[filetype][2]
+		if vim.fn.executable(program) ~= 1 then
+			vim.notify(program .. " was not found on PATH.", vim.log.levels.ERROR)
+			return
+		end
+		command = program .. " " .. (argv ~= "" and argv .. " " or "") .. shell_quote(path)
 	else
 		vim.notify("No runner configured for filetype: " .. filetype, vim.log.levels.WARN)
 		return
