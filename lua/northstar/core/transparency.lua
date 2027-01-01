@@ -13,7 +13,6 @@ local winhighlight = table.concat({
   "WinBar:NorthstarTransparentWinBar",
   "WinBarNC:NorthstarTransparentWinBarNC",
   "Pmenu:NorthstarTransparentPmenu",
-  "PmenuSel:NorthstarTransparentPmenuSel",
 }, ",")
 
 local global_groups = {
@@ -28,17 +27,11 @@ local global_groups = {
   "WinBar",
   "WinBarNC",
   "Pmenu",
-  "PmenuSel",
   "PopupNotification",
   "EndOfBuffer",
   "SignColumn",
   "FoldColumn",
-  "CursorLine",
-  "CursorColumn",
   "ColorColumn",
-  "Visual",
-  "Search",
-  "IncSearch",
   "MsgArea",
   "MsgSeparator",
   "WinSeparator",
@@ -74,7 +67,6 @@ local transparent_groups = {
   "NorthstarTransparentWinBar",
   "NorthstarTransparentWinBarNC",
   "NorthstarTransparentPmenu",
-  "NorthstarTransparentPmenuSel",
 }
 
 local plugin_prefixes = {
@@ -108,6 +100,16 @@ local plugin_prefixes = {
   "Trouble",
 }
 
+-- Backgrounds that carry meaning (what is selected, matched or changed) stay.
+local keep = { "Sel", "Cursor", "Match", "Current", "Diff", "Visual", "Search", "Button", "Added", "Deleted", "Changed" }
+
+local function meaningful(name)
+  for _, word in ipairs(keep) do
+    if name:find(word, 1, true) then return true end
+  end
+  return false
+end
+
 local function transparent_group(name)
   local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
   if not ok then
@@ -136,7 +138,7 @@ function M.apply_plugin_highlights()
   end
   for name in pairs(groups) do
     for _, prefix in ipairs(plugin_prefixes) do
-      if name:find(prefix, 1, true) == 1 then
+      if name:find(prefix, 1, true) == 1 and not meaningful(name) then
         transparent_group(name)
         break
       end
@@ -145,7 +147,6 @@ function M.apply_plugin_highlights()
 end
 
 function M.apply()
-  vim.g.moonlight_disable_background = true
   vim.o.termguicolors = true
 
   for _, name in ipairs(global_groups) do
@@ -210,13 +211,12 @@ function M.apply()
   })
 end
 
-function M.off(theme)
+--- Stop overriding highlights. The caller reloads the colorscheme afterwards.
+function M.off()
   pcall(vim.api.nvim_del_augroup_by_name, augroup)
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     vim.api.nvim_set_option_value("winhighlight", "", { win = win })
   end
-  vim.g.moonlight_disable_background = false
-  vim.cmd.colorscheme(theme or "moonlight")
 end
 
 return M

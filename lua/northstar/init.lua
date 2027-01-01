@@ -8,9 +8,11 @@ function M.setup(user_config)
   end
 
   local config = require("northstar.config").load(user_config)
-  if config.ui.theme ~= "moonlight" then
-    error("Northstar ui.theme currently supports only 'moonlight'.")
+  local theme = require("northstar.features.themes").resolve(config.ui.theme)
+  if not theme then
+    error("Northstar ui.theme must be one of: " .. table.concat(require("northstar.features.themes").themes, ", "))
   end
+  config.ui.theme = theme
   if type(config.ui.transparent) ~= "boolean" then
     error("Northstar ui.transparent must be a boolean.")
   end

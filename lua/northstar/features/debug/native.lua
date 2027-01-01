@@ -141,7 +141,10 @@ function M.setup(dap, options)
       return
     end
     spec.id = name
-    spec.options = vim.tbl_extend("keep", spec.options or {}, { initialize_timeout_sec = 30 })
+    spec.options = vim.tbl_extend("keep", spec.options or {}, {
+      initialize_timeout_sec = 30,
+      max_retries = 120, -- connect attempts, 250 ms apart: CodeLLDB is slow on a cold start
+    })
     if name == "gdb" then
       spec.enrich_config = function(config, on_config)
         local final = vim.deepcopy(config)

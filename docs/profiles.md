@@ -30,4 +30,4 @@ require("northstar").setup({
 - `markdown`: Vellum and Markdown preview command.
 - `projects`: ProjectHub and the Northstar project command.
 - `scientific`: detection and reporting of installed scientific runtimes.
-- `themes`: Moonlight theme and transparency controls.
+- `themes`: Tokyo Night theme and transparency controls.

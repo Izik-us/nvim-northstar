@@ -308,12 +308,12 @@ local function dashboard_lines()
 end
 
 local function set_highlights()
-  vim.api.nvim_set_hl(0, "NorthstarDashboardBanner", { fg = "#6d94ff", bold = true })
-  vim.api.nvim_set_hl(0, "NorthstarDashboardHeading", { fg = "#7dd3fc", bold = true })
-  vim.api.nvim_set_hl(0, "NorthstarDashboardLabel", { fg = "#67e8f9", bold = true })
-  vim.api.nvim_set_hl(0, "NorthstarDashboardKey", { fg = "#ff9b85", bold = true })
-  vim.api.nvim_set_hl(0, "NorthstarDashboardMuted", { fg = "#94a3b8" })
-  vim.api.nvim_set_hl(0, "NorthstarDashboardValue", { fg = "#dbeafe" })
+  vim.api.nvim_set_hl(0, "NorthstarDashboardBanner", { link = "Function" })
+  vim.api.nvim_set_hl(0, "NorthstarDashboardHeading", { link = "Title" })
+  vim.api.nvim_set_hl(0, "NorthstarDashboardLabel", { link = "Special" })
+  vim.api.nvim_set_hl(0, "NorthstarDashboardKey", { link = "Constant" })
+  vim.api.nvim_set_hl(0, "NorthstarDashboardMuted", { link = "Comment" })
+  vim.api.nvim_set_hl(0, "NorthstarDashboardValue", { link = "Normal" })
 end
 
 local function render(buf)

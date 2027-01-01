@@ -5,7 +5,7 @@ Versions are pinned in `lazy-lock.json`. Specs live in `lua/northstar/plugins/`.
 | Area | Plugins |
 |---|---|
 | Manager | lazy.nvim |
-| Appearance | moonlight, lualine, bufferline, web-devicons, mini.icons, starfall, which-key |
+| Appearance | tokyonight (moon), lualine, bufferline, web-devicons, mini.icons, starfall, which-key |
 | Navigation | telescope, fzf-lua, neo-tree, projecthub, xmap, plenary, nui, snacks |
 | Completion and snippets | blink.cmp, friendly-snippets, nvim-autopairs |
 | Language tooling | nvim-lspconfig, mason, mason-lspconfig, mason-tool-installer, lazydev, conform, nvim-treesitter |

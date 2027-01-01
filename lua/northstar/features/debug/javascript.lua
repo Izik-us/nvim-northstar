@@ -30,6 +30,7 @@ local function server(callback)
     host = "127.0.0.1",
     port = "${port}",
     executable = { command = "node", args = { path, "${port}", "127.0.0.1" } },
+    options = { max_retries = 120 },
   })
 end
 

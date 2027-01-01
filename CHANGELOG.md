@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Main theme is now Tokyo Night (moon); transparency keeps selection, search and diff backgrounds.
+
 ### Added
 - Modular debugger for Python, C, C++, Rust, Go, JavaScript and TypeScript, with persistent breakpoints and real-session tests.
 - `nsoh.editor_access` (default `confirm`) for agent requests that execute or overwrite.

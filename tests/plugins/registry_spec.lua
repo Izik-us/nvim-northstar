@@ -7,7 +7,7 @@ local function names(config)
 end
 
 local core = names(require("northstar.config").load({ profile = "core" }))
-assert(core["shaunsingh/moonlight.nvim"])
+assert(core["folke/tokyonight.nvim"])
 assert(core["RedEye-Developers/starfall.nvim"])
 assert(not core["saghen/blink.cmp"])
 assert(not core["neovim/nvim-lspconfig"])

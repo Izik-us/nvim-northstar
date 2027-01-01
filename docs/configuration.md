@@ -13,7 +13,7 @@ Later entries win:
 return {
   profile = "developer",
   features = { nsoh = true, runner = true, markdown = true, projects = true, scientific = false },
-  ui = { theme = "moonlight", transparent = true },
+  ui = { theme = "tokyonight-moon", transparent = true },
   projects = { roots = { { "~/code", 2 } } },  -- { folder, search depth }
   autosave = { enabled = true, delay = 1000 },
   notifications = { enabled = true, when = "unfocused" },
@@ -29,7 +29,7 @@ on disk by another program are not overwritten. Autosave does not format. Toggle
 
 ## Appearance
 
-`moonlight` is the only bundled theme. `:NorthstarTransparent` toggles transparency; `<leader>ss` toggles the starfield.
+The theme is [Tokyo Night](https://github.com/folke/tokyonight.nvim), moon variant. `:NorthstarTheme` switches to `tokyonight-storm`, `-night` or `-day`. `:NorthstarTransparent` toggles transparency; `<leader>ss` toggles the starfield.
 
 ## Per-language settings and snippets
 

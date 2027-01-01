@@ -4,6 +4,7 @@ package.path = vim.fn.getcwd() .. "/lua/?.lua;" .. vim.fn.getcwd() .. "/lua/?/in
 
 local tests = {
   "tests/features/debug_spec.lua",
+  "tests/features/theme_spec.lua",
   "tests/features/editor_access_spec.lua",
   "tests/core/config_spec.lua",
   "tests/plugins/registry_spec.lua",

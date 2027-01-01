@@ -1,38 +1,25 @@
-local function setup_lualine(theme)
-	local transparent_theme = {
-		normal = {
-			a = { fg = "#c4a7e7", bg = "NONE" },
-			b = { fg = "#e2e8f0", bg = "NONE" },
-			c = { fg = "#94a3b8", bg = "NONE" },
-		},
-		insert = {
-			a = { fg = "#67e8f9", bg = "NONE" },
-			b = { fg = "#e2e8f0", bg = "NONE" },
-			c = { fg = "#94a3b8", bg = "NONE" },
-		},
-		visual = {
-			a = { fg = "#ffd700", bg = "NONE" },
-			b = { fg = "#e2e8f0", bg = "NONE" },
-			c = { fg = "#94a3b8", bg = "NONE" },
-		},
-		replace = {
-			a = { fg = "#ff6b6b", bg = "NONE" },
-			b = { fg = "#e2e8f0", bg = "NONE" },
-			c = { fg = "#94a3b8", bg = "NONE" },
-		},
-		command = {
-			a = { fg = "#a3e635", bg = "NONE" },
-			b = { fg = "#e2e8f0", bg = "NONE" },
-			c = { fg = "#94a3b8", bg = "NONE" },
-		},
-		inactive = {
-			a = { fg = "#94a3b8", bg = "NONE" },
-			b = { fg = "#94a3b8", bg = "NONE" },
-			c = { fg = "#94a3b8", bg = "NONE" },
-	 },
-	}
+-- Statusline colours come from the active Tokyo Night palette, without a
+-- background so transparent terminals stay transparent.
+local function lualine_theme()
+	local style = require("northstar.features.themes").style()
+	local c = require("tokyonight.colors").setup({ style = style })
+	local theme = {}
+	for mode, accent in pairs({
+		normal = c.blue, insert = c.green, visual = c.magenta, replace = c.red,
+		command = c.yellow, terminal = c.teal, inactive = c.comment,
+	}) do
+		theme[mode] = {
+			a = { fg = accent, bg = "NONE", gui = "bold" },
+			b = { fg = c.fg_dark, bg = "NONE" },
+			c = { fg = c.comment, bg = "NONE" },
+		}
+	end
+	return theme
+end
+
+local function setup_lualine()
 	require("lualine").setup({
-		options = { theme = transparent_theme, globalstatus = true, section_separators = "", component_separators = "|" },
+		options = { theme = lualine_theme(), globalstatus = true, section_separators = "", component_separators = "|" },
 		sections = {
 			lualine_x = {
 				{ function() return require("northstar.features.debug.ui").status() end },
@@ -48,31 +35,21 @@ local ui = config.ui or {}
 
 return {
 	{
-		"shaunsingh/moonlight.nvim",
-		name = "moonlight",
+		"folke/tokyonight.nvim",
 		lazy = false,
 		priority = 1000,
-		init = function()
-			vim.g.moonlight_italic_comments = true
-			vim.g.moonlight_italic_keywords = true
-			vim.g.moonlight_italic_functions = false
-			vim.g.moonlight_italic_variables = false
-			vim.g.moonlight_contrast = true
-			vim.g.moonlight_borders = false
-			vim.g.moonlight_disable_background = ui.transparent ~= false
-		end,
 		config = function()
-			vim.cmd.colorscheme(ui.theme or "moonlight")
+			require("northstar.features.themes").load(ui.theme, ui.transparent ~= false)
 		end,
 	},
 	{
 		"nvim-lualine/lualine.nvim",
 		dependencies = {
 			"nvim-tree/nvim-web-devicons",
-			"shaunsingh/moonlight.nvim",
+			"folke/tokyonight.nvim",
 		},
 		config = function()
-			setup_lualine(ui.theme or "moonlight")
+			setup_lualine()
 		end,
 	},
 	{

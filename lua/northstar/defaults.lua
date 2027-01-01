@@ -9,7 +9,7 @@ return {
     scientific = false,
     projects = true,
   },
-  ui = { theme = "moonlight", transparent = true },
+  ui = { theme = "tokyonight-moon", transparent = true },
   nsoh = {
     command = { "nsoh" },
     keymaps = true,

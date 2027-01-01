@@ -1,0 +1,7 @@
+local themes = require("northstar.features.themes")
+assert(themes.resolve(nil) == "tokyonight-moon")
+assert(themes.resolve("moonlight") == "tokyonight-moon", "old user files must keep working")
+assert(themes.resolve("tokyonight-storm") == "tokyonight-storm")
+assert(themes.resolve("gruvbox") == nil)
+assert(require("northstar.config").load().ui.theme == "tokyonight-moon")
+print("theme tests passed")

@@ -30,7 +30,7 @@ function M.setup(dap)
       type = "server",
       port = "${port}",
       executable = { command = dlv, args = { "dap", "-l", "127.0.0.1:${port}" } },
-      options = { initialize_timeout_sec = 20 },
+      options = { initialize_timeout_sec = 20, max_retries = 120 },
     })
   end
 
