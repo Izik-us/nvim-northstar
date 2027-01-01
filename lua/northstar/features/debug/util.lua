@@ -51,7 +51,8 @@ end
 --- Run a build command. On failure the output goes to the quickfix list.
 ---@return boolean ok, string stdout
 function M.build(argv, cwd)
-  M.notify("Building: " .. table.concat(argv, " "))
+  -- Kept short: a long command line would stop the session at a "Press ENTER" prompt.
+  M.notify("Building with " .. vim.fs.basename(argv[1]) .. "…")
   vim.cmd.redraw()
   local result = vim.system(argv, { cwd = cwd, text = true }):wait(300000)
   if result.code == 0 then return true, result.stdout or "" end

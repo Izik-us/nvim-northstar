@@ -36,7 +36,7 @@ function M.setup(dap, options)
   })
 
   if options.virtual_text then
-    require("nvim-dap-virtual-text").setup({ commented = true, highlight_changed_variables = true })
+    require("nvim-dap-virtual-text").setup({ virt_text_pos = "eol", highlight_changed_variables = true })
   end
 
   if options.auto_open_ui then
